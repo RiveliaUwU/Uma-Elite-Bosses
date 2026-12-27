@@ -1,0 +1,5 @@
+namespace UnityEngine {
+ public class MonoBehaviour {public MonoBehaviour(System.IntPtr p){}}
+ public struct Vector3 {public float x,y,z; public Vector3(float a,float b,float c){x=a;y=b;z=c;}}
+ public static class Time { public static float realtimeSinceStartup {get;set;} }
+}
