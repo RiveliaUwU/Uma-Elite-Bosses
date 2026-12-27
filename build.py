@@ -54,7 +54,7 @@ class IL:
  def ret(self):return self.b(0x2a)
 def start(name):
  global T,H,methods,bodies,fields,params
- T={};H={'#Strings':bytearray(b'\0'),'#US':bytearray(b'\0'),'#Blob':bytearray(b'\0'),'#GUID':bytearray(uuid.uuid5(uuid.NAMESPACE_DNS,name+'-allmaps80-'+VERSION).bytes_le)}
+ T={};H={'#Strings':bytearray(b'\0'),'#US':bytearray(b'\0'),'#Blob':bytearray(b'\0'),'#GUID':bytearray(uuid.uuid5(uuid.NAMESPACE_DNS,name+'-allmaps80-metadata-'+VERSION).bytes_le)}
  methods={};bodies={};fields={};params={}
  row(0,0,st(name+'.dll'),1,0,0);row(32,0x8004,*ASSEMBLY_VERSION,0,0,st(name),0)
  row(2,0,st('<Module>'),0,0,1,1)
@@ -162,7 +162,8 @@ mc,ma=dictrefs(I,STR);dc,da=dictrefs(STR,cl(Range))
 vctor=mem(Version,'.ctor',V,STR,B);rctor=mem(Range,'.ctor',V,STR,B)
 MetaType=typedef('UmaBotAPI.ModMetadata',O);impl(MetaType,Meta)
 props=[('ModGuid',STR,'rivalia.umabotapi'),('Name',STR,'Uma Elite Bosses'),('Author',STR,'Rivalia'),('Contributors',ls,None),('Version',cl(Version),VERSION),('SptVersion',cl(Range),'~5.0.0'),('HasPrepatcher',B,False),('Incompatibilities',ls,None),('ModDependencies',gdict(STR,cl(Range)),'deps'),('Url',STR,None),('License',STR,'MIT')]
-for n,t,val in props:field(n,t)
+# Emit standard auto-property backing fields for IModMetadata readers.
+for n,t,val in props:fields[n]=field('<'+n+'>k__BackingField',t)
 md('metactor','.ctor',V,flags=0x1886)
 row(21,rid(MetaType),1)
 for n,t,val in props:
