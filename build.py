@@ -1,7 +1,7 @@
 from pathlib import Path
 import struct as S,uuid
-VERSION="1.0.6"
-ASSEMBLY_VERSION=(1,0,6,0)
+VERSION="1.0.7"
+ASSEMBLY_VERSION=(1,0,7,0)
 out=Path(__file__).parent/"dist"
 out.mkdir(exist_ok=True,parents=True)
 # ECMA-335 metadata heaps, table references and method signatures.
@@ -516,7 +516,7 @@ a.s('[UmaBotAPI] local handoff failed: ').ld(0).cv(exmessage).call(cat).call(log
 a.eh.append(('try','catch','catch','done',Exception))
 ret(a,'ticket',[cl(Exception)])
 md('install','Install',V,flags=0x81)
-a=IL().s('[UmaBotAPI] Uma Elite Bosses 1.0.6 startup').call(log).lab('try').arg(0).call(methods['install']).branch(0xdd,'done').lab('tryend').lab('catch').store(0)
+a=IL().s('[UmaBotAPI] Uma Elite Bosses 1.0.7 startup').call(log).lab('try').arg(0).call(methods['install']).branch(0xdd,'done').lab('tryend').lab('catch').store(0)
 a.s('[UmaBotAPI] Installation failed: ').ld(0).cv(exmessage).call(cat).call(log).branch(0xdd,'done').lab('catchend').lab('done')
 a.eh.append(('try','tryend','catch','catchend',Exception))
 a.call(completed);ret(a,'load',[cl(Exception)])
@@ -534,7 +534,7 @@ for _,name,*_ in roles:
   a.arg(0).s(name).s(template).call(methods['safegear'])
 a.s('[UmaBotAPI] Profiles loaded; installing server hooks').call(log)
 a.s('rivalia.umabotapi').new(mem(Harmony,'.ctor',V,STR)).call(getasm).cv(mem(Harmony,'PatchAll',V,cl(Asm)))
-a.s('[UmaBotAPI] Uma Elite Bosses 1.0.6 ready: 11 private profiles / native AI').call(log).branch(0x38,'done')
+a.s('[UmaBotAPI] Uma Elite Bosses 1.0.7 ready: 11 private profiles / native AI').call(log).branch(0x38,'done')
 a.lab('missing').s('[UmaBotAPI] Incomplete profile - disabled').call(log)
 a.lab('done');ret(a,'install',[STR,cl(BotType)])
 # Is a native boss role already referenced on this map?
@@ -563,8 +563,8 @@ a.ld(0).sf('mapKey')
 nextnum=mem(rnd,'Next',I,I)
 # One roll per location generation. The final response may retry placement only.
 a.call(methods['reload']).lab('roll').new(mem(rnd,'.ctor',V)).i(100).cv(nextnum).call(methods['passes']).branch(0x3a,'won')
-a.s('[UmaBotAPI] ').lf('settings').cv(methods['getChance']).call(percentToString).call(cat).s('% roll missed on ').ld(0).call(cat).call(log).ret()
-a.lab('won').i(1).sf('selected').s('[UmaBotAPI] ').lf('settings').cv(methods['getChance']).call(percentToString).call(cat).s('% roll passed on ').ld(0).call(cat).call(log)
+a.s('[UmaBotAPI] ').lf('settings').cv(methods['getChance']).call(percentToString).call(cat).s('% roll missed on ').ld(0).call(cat).call(cat).call(log).ret()
+a.lab('won').i(1).sf('selected').s('[UmaBotAPI] ').lf('settings').cv(methods['getChance']).call(percentToString).call(cat).s('% roll passed on ').ld(0).call(cat).call(cat).call(log)
 a.ld(0).arg(1).call(methods['place'])
 ret(a.lab('exit'),'raid',[STR])
 a=IL().arg(0).store(0)

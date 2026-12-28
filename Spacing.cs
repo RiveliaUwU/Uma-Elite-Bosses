@@ -4,9 +4,9 @@ using System.Reflection;
 using UnityEngine;
 using BepInEx;
 using BepInEx.Unity.IL2CPP;
-[assembly:AssemblyVersion("1.0.6.0")]
+[assembly:AssemblyVersion("1.0.7.0")]
 namespace UmaSpacing {
-[BepInPlugin("rivalia.umabotapi","Uma Elite Bosses","1.0.6")]
+[BepInPlugin("rivalia.umabotapi","Uma Elite Bosses","1.0.7")]
 public sealed class Plugin:BasePlugin {
  internal static Action<string> Note=Console.WriteLine;
  public override void Load(){
@@ -20,7 +20,7 @@ public sealed class Plugin:BasePlugin {
   foreach(var m in typeof(BasePlugin).GetMethods(BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic)){
    if(m.Name!="AddComponent"||!m.IsGenericMethodDefinition||m.GetParameters().Length!=0)continue;
    m.MakeGenericMethod(typeof(Driver)).Invoke(this,null);
-   Note("Uma Elite Bosses 1.0.6 patrol active");return;
+   Note("Uma Elite Bosses 1.0.7 patrol active");return;
   }
   Note("No AddComponent method available");
  }

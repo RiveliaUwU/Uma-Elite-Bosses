@@ -1,6 +1,6 @@
-Uma Elite Bosses 1.0.6 • SPT 5.0.x • version de test
+Uma Elite Bosses 1.0.7 • SPT 5.0.1 • version de test
 
-Installe d’abord Umamusume Skin Pack 1.4.2 et ses dépendances.
+Installe d’abord Umamusume Skin Pack 1.4.3 et ses dépendances.
 Les 5 cheffes et les 6 gardes utilisent les voix du Skin Pack. Gold Ship fait partie des gardes. Les groupes conservent une cheffe et trois gardes.
 Ferme le jeu et le serveur. Sauvegarde le profil, puis déplace hors du jeu les deux anciens dossiers UmaBotAPI.
 - BepInEx/plugins/UmaBotAPI
@@ -9,3 +9,5 @@ Ferme le jeu et le serveur. Sauvegarde le profil, puis déplace hors du jeu les 
 Extrais BepInEx et SPT_Runtime à la racine. Pour conserver ton taux, restaure ton ancien config.json dans SPT_Runtime/user/mods/UmaBotAPI.
 Active les boss en raid. F2 règle le taux de groupe (80 % par défaut). Clique sur Enregistrer avant le raid. Le menu F2 utilise un dossier local partagé avec le serveur. F12 et F8 restent disponibles avec ConfigurationManager. Le SIC et le filtre APBS sont conservés.
 Teste les répliques en raid. Les tests hors jeu ne confirment pas le rendu audio ni le fonctionnement en multijoueur.
+
+Correction 1.0.7 • Le serveur assemble correctement le texte du tirage dans RaidPatch.Postfix. Pour tester, règle le taux sur 100 %, active les boss et cherche « 1+3 on » dans la console. Rétablis ensuite ton réglage.
