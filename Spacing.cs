@@ -4,20 +4,23 @@ using System.Reflection;
 using UnityEngine;
 using BepInEx;
 using BepInEx.Unity.IL2CPP;
-[assembly:AssemblyVersion("1.0.0.0")]
+[assembly:AssemblyVersion("1.0.6.0")]
 namespace UmaSpacing {
-[BepInPlugin("rivalia.umabotapi","Uma Elite Bosses","1.0.0")]
+[BepInPlugin("rivalia.umabotapi","Uma Elite Bosses","1.0.6")]
 public sealed class Plugin:BasePlugin {
  internal static Action<string> Note=Console.WriteLine;
  public override void Load(){
+  try{
   var logger=typeof(BasePlugin).GetProperty("Log").GetValue(this,null);
   var log=logger.GetType().GetMethod("LogInfo",new Type[]{typeof(object)});
   if(log!=null) Note=s=>log.Invoke(logger,new object[]{s});
+  }catch(Exception e){Console.WriteLine(e);}
+  try{SpawnMenu.Bind(Config);}catch(Exception e){Note("[UMA] Config binding failed "+e);}
   WaveBridge.Install();
   foreach(var m in typeof(BasePlugin).GetMethods(BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic)){
    if(m.Name!="AddComponent"||!m.IsGenericMethodDefinition||m.GetParameters().Length!=0)continue;
    m.MakeGenericMethod(typeof(Driver)).Invoke(this,null);
-   Note("Uma Elite Bosses 1.0.0 patrol active");return;
+   Note("Uma Elite Bosses 1.0.6 patrol active");return;
   }
   Note("No AddComponent method available");
  }
@@ -46,7 +49,7 @@ public sealed partial class Driver:MonoBehaviour {
    switch(n){case "Tamamo Cross":case "Oguri Cap":case "Agnes Tachyon":case "Inari One":case "Symboli Rudolf":return 1;}
   }
   if(r=="followerbully"||r=="followersanitar"||r=="followergluharassault"||r=="followerkolontayassault"||r=="followerkojaniy"){
-   switch(n){case "Daiwa Scarlet":case "Hishi Amazon":case "T.M. Opera O":case "Tokai Teio":case "Narita Brian":return 2;}
+   switch(n){case "Daiwa Scarlet":case "Hishi Amazon":case "T.M. Opera O":case "Tokai Teio":case "Gold Ship":case "Narita Brian":return 2;}
   }
   return 0;
  }
@@ -72,6 +75,7 @@ public sealed partial class Driver:MonoBehaviour {
  static void Reset(){warned=false;raid="";ResetPatrol();}
  public void Update(){
   float now=Time.realtimeSinceStartup;
+  SpawnMenu.Tick(now);
   if(now<next)return;next=now+1.25f;
   try{
    if(worldSlot==null)worldSlot=Type.GetType("Comfort.Common.Singleton\u00601, Comfort",true).MakeGenericType(Type.GetType("EFT.GameWorld, Assembly-CSharp",true));

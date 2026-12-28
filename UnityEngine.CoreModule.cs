@@ -3,3 +3,7 @@ namespace UnityEngine {
  public struct Vector3 {public float x,y,z; public Vector3(float a,float b,float c){x=a;y=b;z=c;}}
  public static class Time { public static float realtimeSinceStartup {get;set;} }
 }
+namespace UnityEngine {public enum KeyCode { F2=283,F8=289 }}
+namespace UnityEngine {
+ public struct Rect { public Rect(float x,float y,float width,float height){} }
+}

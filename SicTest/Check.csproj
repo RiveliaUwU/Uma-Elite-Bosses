@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><OutputType>Exe</OutputType><NuGetAudit>false</NuGetAudit></PropertyGroup>
+<ItemGroup><FrameworkReference Include="Microsoft.AspNetCore.App"/><PackageReference Include="SPTushonka.Server.Web" Version="5.0.0"/><PackageReference Include="HarmonyX" Version="2.16.1"/></ItemGroup>
+</Project>

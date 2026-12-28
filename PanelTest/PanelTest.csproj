@@ -1,0 +1,1 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType></PropertyGroup><ItemGroup><Compile Include="../SpawnMenu.cs"/><Reference Include="../refs/UnityEngine.IMGUIModule.dll;../refs/UnityEngine.CoreModule.dll;../refs/BepInEx.Core.dll;../refs/BepInEx.Unity.IL2CPP.dll"/></ItemGroup></Project>

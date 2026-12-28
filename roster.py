@@ -13,6 +13,7 @@ guards=[
  (740114,'followerumainari','Tokai Teio','M4','All','',900),
  (740115,'followerumarudolf','Narita Brian','M4','All','',1063),
 ]
+guards.append((740116,'followerumagoldship','Gold Ship','M4','All','',900))
 roles=bosses+guards
 pairs={b[1]:g[1] for b,g in zip(bosses,guards)}
 # Native EFT template references, checked against installed templates before adding.
@@ -43,3 +44,4 @@ weapons={
  guards[3][1]:[M4,MDR5,AUG],
  guards[4][1]:[M4,HK,MDR5],
 }
+weapons[guards[5][1]]=[M4,HK,AUG]

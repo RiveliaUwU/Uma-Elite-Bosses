@@ -13,15 +13,15 @@ raid=blocks['raid']
 verify=blocks['verifyWave']
 assert raid.c in (b.sd/'UmaBotAPI.dll').read_bytes()
 pos=raid.labels['roll']
+assert raid.c[pos-5:pos]==bytes([0x28])+struct.pack("<I",b.methods["reload"])
 code=raid.c[pos:]
 assert code[0]==0x73 and code[5:8]==bytes([31,100,111])
-assert code[12:15]==bytes([31,80,0x3f])
-assert pos+19+struct.unpack_from('<i',code,15)[0]==raid.labels['won']
-assert sum(i<code[13] for i in range(code[6]))==80
+assert code[12]==0x28 and struct.unpack_from('<I',code,13)[0]==b.methods['passes'] and code[17]==0x3a
+assert pos+22+struct.unpack_from('<i',code,18)[0]==raid.labels['won']
 assert verify.c[verify.labels['try']:][:6]==bytes([0x7e])+struct.pack('<I',b.fields['selected'])+bytes([0x39])
 assert bytes([0x28])+struct.pack('<I',b.methods['raid']) not in verify.c
 assert bytes([0x28])+struct.pack('<I',b.methods['place']) in verify.c
-print('80/100 accepted, final retry gated and no reroll')
+print('SIC chance used, final retry gated and no reroll')
 assert il.c in (b.sd/'UmaBotAPI.dll').read_bytes()
 pairs=[('bossGluhar','followerGluharAssault'),('bossKolontay','followerKolontayAssault'),('bossBully','followerBully'),('bossSanitar','followerSanitar'),('bossKojaniy','followerKojaniy')]
 def run(name,free):
