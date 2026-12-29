@@ -1,0 +1,57 @@
+[UmaCards] 279 cards + album + 3 boosters registered. Boss 100%, guard 35%.
+OK templates, handbook and prices
+OK locales
+OK 279 names match all card IDs
+OK fr full names, short names and ID in description
+OK en full names, short names and ID in description
+OK album whitelist and original grid
+OK rarities
+OK 12 UMA characters and unrelated bot
+OK config 100% SSR and 0% guards
+OK 20,000 simulated drops, 279 distinct
+OK complete collection nested in stash
+OK duplicate does not count
+OK outside stash excluded
+OK profile reward flag JSON round trip
+OK signature coverage
+OK bonus 30146
+OK bonus 30009
+OK bonus 30101
+OK bonus 20032
+OK bonus 30090
+OK bonus 30004
+OK bonus 80005
+OK bonus 20003
+OK bonus 30047
+OK bonus 20054
+OK bonus 30003
+OK bonus 30069
+OK Gold Ship role 1
+OK Gold Ship role 2
+OK loot hook with pockets full, simulated vest fallback
+OK one album and three starter boosters per PMC on two logins
+OK four reward mails once over two logins with JSON reload
+OK level 1 exact odds
+SPT draws 25539/3832/629
+OK level 1 SPT weighted sampler
+OK level 2 exact odds
+SPT draws 14930/10498/4572
+OK level 2 SPT weighted sampler
+OK level 3 exact odds
+SPT draws 2930/11487/15583
+OK level 3 SPT weighted sampler
+OK forced and disabled packs
+[UmaCards] Tazuna • 4 Carat offers, 279 cards accepted
+OK Tazuna registered and whitelist
+OK Tazuna avatar route and locale
+OK Carat only 75
+OK double purchase accepted, rubles and underpayment refused
+OK Carat only 35
+OK double purchase accepted, rubles and underpayment refused
+OK Carat only 60
+OK double purchase accepted, rubles and underpayment refused
+OK Carat only 100
+OK double purchase accepted, rubles and underpayment refused
+OK server quote ignores fake price, rejects duplicate IDs and coins
+OK trade approved
+OK single mail, exactly 65 carats

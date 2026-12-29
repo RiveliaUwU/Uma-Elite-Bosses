@@ -1,0 +1,34 @@
+SPTarkov.Server.Core, Version=5.0.1.0, Culture=neutral, PublicKeyToken=null
+OK UmaBotAPI.RaidPatch
+OK UmaBotAPI.TemplatePatch
+OK UmaBotAPI.FinalWavePatch
+[UmaBotAPI] 0% roll missed on sandbox_start
+OK 0%
+[UmaBotAPI] 100% roll passed on sandbox_start
+[UmaBotAPI] Created missing wave list
+[UmaBotAPI] chosen = bossumainari
+[UmaBotAPI] one = followerumagoldship
+[UmaBotAPI] two = followerumaoguri
+[UmaBotAPI] three = followerumasupercreek
+[UmaBotAPI] 1+3 on sandbox_start as bossGluhar zone=ZoneSandbox
+OK 100%
+[UmaBotAPI] APBS helper unavailable - filter skipped
+Harmony PatchAll OK
+[bossumaoguri, 217]
+[followerumatamamo, 743]
+[followerumagoldship, 651]
+[followerumarudolf, 788]
+[bossumasupercreek, 229]
+[followerumaoguri, 835]
+[followerumasupercreek, 732]
+[bossumagoldship, 208]
+[followerumainari, 751]
+[bossumatamamo, 233]
+[bossumarudolf, 208]
+[bossumainari, 189]
+[bossumastaygold, 216]
+PASS 1500 draws
+[UmaBotAPI] leader template applied
+PASS Stay Gold native voice
+Void .ctor(System.Collections.Generic.IEnumerable`1[SPTarkov.Server.Core.Utils.Json.IJsonConverterRegistrator])
+PASS 13 profiles via SPT

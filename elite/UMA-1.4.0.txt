@@ -1,0 +1,26 @@
+UMA Elite Bosses 1.4.0 bêta 1 • SPT 5.0.1
+Utiliser le Skin Pack 1.5.0 avec les 12 personnages, dont Stay Gold. Aucune dépendance à WTT pour cette extension.
+Ferme le jeu et le serveur, sauvegarde le profil et les dossiers UmaBotAPI et UmaCards. Choisis le patch pour la 1.3.2 ou la version complète pour une installation neuve. Fusionne BepInEx et SPT_Runtime à la racine du jeu et remplace les fichiers. Le patch conserve les réglages de spawn, de cartes et de boosters. Il remplace les profils de combat JSON personnalisés. Le client des cartes reste en 1.3.2.
+Sept cheffes équiprobables après réussite du tirage UMA, trois gardes distinctes. Gold Ship peut aussi être garde si elle ne dirige pas le groupe. F3 conserve le réglage de groupe. Pour tester, active les boss en raid et regarde « chosen » et « 1+3 on » dans la console.
+Les profils influencent les préférences et la patrouille. Les armes dépendent des presets et munitions effectivement disponibles. Le combat reste géré par le jeu, les mods d’IA peuvent modifier le résultat. Les appels et réponses utilisent les répliques du jeu et du Skin Pack, sans nouvel enregistrement. Délai minimal de 45 secondes entre appels du groupe. Stay Gold conserve la banque vocale du rôle natif et ne lance pas d’ordre supplémentaire.
+
+Cheffes • tendances et bonus
+Oguri Cap — pression, +10 % de santé environ, HK416 ou SCAR-H parmi les choix. SSR 30146
+Tamamo Cross — déplacements rapides, formation élargie. SSR 30009
+Agnes Tachyon — grenades et stimulants, fusils polyvalents. SSR 30101
+Inari One — courte portée, Vector. SR 20032
+Symboli Rudolf — regroupement rapproché, commandement. SSR 30090
+Gold Ship — allures et armes variables, du Vector au G28. SSR 30004
+Stay Gold — progression lente, observation à distance, SR-25 ou G28. 15 carats en attendant sa propre carte.
+
+Gardes • tendances et bonus
+Hishi Amazon — escorte rapprochée. SR 20003
+Daiwa Scarlet — protection mobile. SSR 30047
+T.M. Opera O — appui par rafales. SR 20054
+Tokai Teio — mobilité, Vector ou M4. SSR 30003
+Narita Brian — couverture à distance. SSR 30069
+Gold Ship — escorte excentrée, équipement variable. SSR 30004
+
+Le bonus indépendant s’ajoute au butin habituel si une place est disponible. Les 279 cartes et leurs identifiants sont conservés.
+Dans SPT_Runtime/user/mods/UmaCards/cards.json, les deux clés facultatives BossSignatureChance et GuardSignatureChance acceptent un entier de 0 à 100. Valeurs par défaut 25 et 10, même si les clés sont absentes. Une valeur de 0 coupe le bonus correspondant.
+Tests hors jeu uniquement. À confirmer en raid pour les voix, déplacements, armes et butin.
