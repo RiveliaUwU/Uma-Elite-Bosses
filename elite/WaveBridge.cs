@@ -4,7 +4,8 @@ using System.Reflection;
 namespace UmaSpacing {
 public static class WaveBridge {
  const BindingFlags Any=BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Static|BindingFlags.Instance;
- static string leader,guard,zone;
+ static string leader,guard,zone,amount="3";
+ internal static bool GrandPrix {get;private set;}
  static DateTime seen;
  static Type waveType,hMethod;
  static object harmony;
@@ -43,7 +44,7 @@ public static class WaveBridge {
   }catch(Exception e){Log("Install failed: "+e.GetBaseException().Message);}
  }
  public static void Begin<T,S>(T __6,S __8){
-  leader=null;guard=null;
+  leader=null;guard=null;amount="3";GrandPrix=false;
   try{
    string map=Convert.ToString(Read(__6,"Id")).ToLowerInvariant();
    bool enabled=(bool)Read(__8,"IsBosses");
@@ -58,14 +59,14 @@ public static class WaveBridge {
    var age=(DateTime.UtcNow-stamp).TotalSeconds;
    if(stamp<=seen||age< -5||age>600){Log("Stale local ticket");return;}
    string[] v=File.ReadAllText(file).Trim().Split('|');
-   if(v.Length!=4||v[0]!=map||String.IsNullOrWhiteSpace(v[3])){Log("No matching wave ticket");return;}
+   if((v.Length!=4&&(v.Length!=5||v[4]!="15"))||v[0]!=map||String.IsNullOrWhiteSpace(v[3])){Log("No matching wave ticket");return;}
    switch(v[1]+"|"+v[2]){
     case "bossBully|followerBully":case "bossSanitar|followerSanitar":
     case "bossGluhar|followerGluharAssault":case "bossKolontay|followerKolontayAssault":
     case "bossKojaniy|followerKojaniy":break;
     default:Log("Unknown pair");return;
    }
-   leader=v[1];guard=v[2];zone=v[3];seen=stamp;Log("Confirmed local order "+leader+" + 3 "+guard);
+   GrandPrix=v.Length==5;amount=GrandPrix?"15":"3";leader=v[1];guard=v[2];zone=v[3];seen=stamp;Log("Confirmed local order "+leader+" + "+amount+" "+guard);
   }catch(Exception e){Log("Begin: "+e.GetBaseException().Message);}
  }
  static object At(object a,int i){
@@ -86,8 +87,11 @@ public static class WaveBridge {
     bool same=string.Equals((string)Read(w,"BossName"),leader,StringComparison.OrdinalIgnoreCase);
     bool escort=string.Equals((string)Read(w,"BossEscortType"),guard,StringComparison.OrdinalIgnoreCase);
     if(!same&&!escort)continue;
-    if(same&&escort&&Convert.ToString(Read(w,"BossEscortAmount"))=="3"&&
+    if(same&&escort&&(Convert.ToString(Read(w,"BossEscortAmount"))==amount||GrandPrix)&&
        string.Equals((string)Read(w,"BossZone"),zone,StringComparison.OrdinalIgnoreCase)){
+     if(Convert.ToString(Read(w,"BossEscortAmount"))!=amount){
+      Set(w,"BossEscortAmount",amount);waveType.GetMethod("Init",Any).Invoke(w,null);
+     }
      Set(w,"ForceSpawn",true);Set(w,"IgnoreMaxBots",true);Set(w,"BossChance",100f);Set(w,"ShallSpawn",true);
      Log(stage+" present "+leader+"; enabled, no duplicate");
     }else Log(stage+" conflicting role, left unchanged");
@@ -95,7 +99,7 @@ public static class WaveBridge {
    }
    var wave=Activator.CreateInstance(waveType);
    Set(wave,"BossName",leader);Set(wave,"BossZone",zone);
-   Set(wave,"BossEscortType",guard);Set(wave,"BossEscortAmount","3");
+   Set(wave,"BossEscortType",guard);Set(wave,"BossEscortAmount",amount);
    Set(wave,"BossDifficult","impossible");Set(wave,"BossEscortDifficult","impossible");
    Set(wave,"TriggerId","");Set(wave,"TriggerName","");Set(wave,"Time",-1f);
    Set(wave,"BossChance",100f);Set(wave,"ForceSpawn",true);Set(wave,"IgnoreMaxBots",true);
@@ -105,7 +109,7 @@ public static class WaveBridge {
    object result=ctor.Invoke(new object[]{Convert.ChangeType(count+1,ctor.GetParameters()[0].ParameterType)});
    for(int i=0;i<count;i++)Put(result,i,At(waves,i));
    Put(result,count,wave);waves=(T)result;
-   Log(stage+" restored "+leader+" +3, waves="+(count+1));
+   Log(stage+" restored "+leader+" +"+amount+", waves="+(count+1));
   }catch(Exception e){Log(stage+" error: "+e.GetBaseException().Message);}
  }
  public static void AfterFilter<T,S>(T __2,S __1,ref T __result){

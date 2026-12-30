@@ -1,0 +1,30 @@
+UMA Elite Bosses 1.6.3 — Grand Prix pour SPT 5.0.1
+Mise à jour de la version 1.6.2
+
+Ferme le jeu et le serveur. Sauvegarde les deux dossiers UmaBotAPI hors du jeu. Fusionne BepInEx et SPT_Runtime à la racine du jeu et remplace les deux DLL. Les fichiers config.json et GrandPrix.txt existants sont conservés. Pour revenir en arrière, restaure tes sauvegardes.
+
+Avant un raid local, active les boss et ouvre le gestionnaire BepInEx avec F2 ou F12 selon ton installation. Cherche Uma Elite Bosses puis Boss UMA. F3 reste disponible.
+• Spawn chance (%) règle la probabilité d'apparition des UMA.
+• Grand Prix - Chance (%) règle la part de ces apparitions qui deviennent un Grand Prix. À 0, c'est le mode classique. À 100, chaque apparition UMA est un Grand Prix. Si GrandPrix.txt manque, augmente le curseur pour créer le fichier.
+• Grand Prix - Placement choisit le mode du prochain événement. F3 sauvegarde le placement immédiatement. Pour les deux pourcentages dans F3, clique sur Enregistrer.
+
+Disperse (par défaut) distribue les UMA sur la carte et coupe le suivi du boss. Chaque garde patrouille seule, même si le placement manque de points.
+Equipes maintient quatre patrouilles alliées de quatre. La première UMA encore en vie dans chaque équipe guide sa patrouille. Les autres cherchent des positions distinctes autour d'elle.
+Groupe conserve le placement commun et l'escorte autour de la cheffe. Si elle tombe, les survivantes continuent de patrouiller.
+Aleatoire tire une des trois formations au début de l'événement et la conserve pendant le raid.
+
+Une seule cheffe de raid. Les profils de combat et vitesses de chaque UMA sont conservés. Une menace, les soins ou le ravitaillement peuvent temporairement éloigner une garde de son équipe. Le mod ne met aucune UMA en veille. Le groupe classique hors Grand Prix reste inchangé.
+
+Le placement intervient après la création de la vague, selon les points navigables disponibles. La limite d'IA du jeu peut réduire l'effectif. Sur un serveur distant les curseurs locaux ne modifient pas les fichiers du serveur. Tests hors jeu uniquement. Le suivi natif dans Tarkov et Fika reste à vérifier en raid.
+Pour diagnostiquer un retour au boss en mode dispersé, vérifier les lignes « Formation hook » et « Grand Prix placement » du journal BepInEx.
+
+Détection du Grand Prix en 1.6.3
+
+• Disperse — aucune transmission de contact par le mod. Chaque UMA conserve sa propre piste. Plusieurs UMA peuvent réagir au même coup de feu si elles l'entendent chacune.
+• Equipes — les trois partenaires de la patrouille peuvent recevoir une zone de recherche. Une équipe réduite ne recrute personne dans une autre équipe.
+• Groupe — les alertes sont ouvertes à toutes les UMA du groupe. Les mécanismes de communication natifs restent actifs.
+• Aleatoire — les mêmes règles suivent la formation tirée pour le raid.
+
+Une alerte du mod reprend une observation personnelle ou un bruit entendu. Une piste transmise ne déclenche pas de tir à elle seule et n'est pas retransmise. Les observations personnelles gardent la priorité. Les alertes expirent si aucun nouveau contact ne les renouvelle.
+
+Pour Disperse et Equipes, le client filtre les signalements natifs après identification du groupe et sépare les fiches de suivi des ennemis. Les autres boss et les raids classiques conservent leurs mécanismes. Une ligne « Intel hook unavailable » dans BepInEx/LogOutput.log indique qu'un filtre n'a pas été chargé. Cette mise à jour est testée en simulation. Vérifier en raid le fonctionnement des filtres avec la version du jeu et les autres mods installés.

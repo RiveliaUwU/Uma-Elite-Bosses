@@ -1,1 +1,10 @@
-SDK .NET 10, Python 3. DLL de SPT 5.0.1 sous ref/RaidOverhaul, BepInEx core et interop dans ses sous-dossiers core et interop. Depuis elite exécuter python build.py et dotnet build -c Release. Depuis la racine compiler deck/server et deck/view en Release. Exécuter dotnet run --project waves -- elite/dist/SPT_Runtime/user/mods/UmaBotAPI/UmaBotAPI.dll test puis dotnet run --project deck/test -c Release. Réutiliser les ressources de la version complète.
+Sources de la mise à jour 1.6.3. SDK .NET 10 et Python 3. Fournir les références SPT 5.0.1 dans ref/RaidOverhaul avec les dossiers BepInEx core et interop.
+Serveur • depuis elite, lancer python build.py. Les poids sont dans loadouts.json. Les profils déjà présents dans elite/db accompagnent la DLL. Conserver le config.json installé.
+Client • depuis la racine, lancer dotnet build elite -c Release -m:1
+Simulation • dotnet run --project suite -c Release
+Test serveur • dotnet run --project waves -c Release -- elite/dist/SPT_Runtime/user/mods/UmaBotAPI/UmaBotAPI.dll test
+Les tests hors jeu utilisent des doublures pour les objets Unity. Les fonctions qui appellent directement les contrôleurs IL2CPP exigent une vérification en raid. Les tests de la version 1.6.3 vérifient notamment la mémoire individuelle, les seuils de tirs, le changement d’arme, les limites de distance des grenades, les protections et le classement des accessoires.
+Depuis la racine, python gear.py régénère Mobilite.csv et elite/Stride.cs puis applique les choix de sacs, gilets, chargeurs et déplacements aux 17 profils. Cette opération est facultative. Les fichiers sont déjà générés.
+Pour activer le Grand Prix, copier patch/SPT_Runtime/user/mods/UmaBotAPI/GrandPrix.txt à côté de la DLL serveur.
+Test du menu après compilation du client Release avec dotnet run --project menutest. Le test utilise un dossier temporaire.
+Cartes et album • dotnet build deck/server -c Release puis dotnet build deck/view -c Release. Les images et ressources tierces sont exclues des sources.

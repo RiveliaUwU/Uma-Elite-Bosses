@@ -1,7 +1,7 @@
 from pathlib import Path
 import struct as S,uuid
-VERSION="1.4.0"
-ASSEMBLY_VERSION=(1,4,0,0)
+VERSION="1.6.3"
+ASSEMBLY_VERSION=(1,6,3,0)
 out=Path(__file__).parent/"dist"
 out.mkdir(exist_ok=True,parents=True)
 # ECMA-335 metadata heaps, table references and method signatures.
@@ -176,7 +176,7 @@ a=IL().arg(0).call(objctor)
 for n,t,val in props:
  a.arg(0)
  if n in ['Version','SptVersion']:a.s(val).i(0).new(vctor if n=='Version' else rctor)
- elif n=='ModDependencies':a.new(dc).b(0x25).s('rivalia.umamusumeskin').s('>=1.4.2 <1.5.1').i(0).new(rctor).cv(da)
+ elif n=='ModDependencies':a.new(dc).b(0x25).s('rivalia.umamusumeskin').s('>=1.6.0 <2.0.0').i(0).new(rctor).cv(da)
  elif val is None:a.b(0x14)
  elif isinstance(val,bool):a.i(int(val))
  else:a.s(val)
@@ -229,11 +229,11 @@ md('mainctor','.ctor',V,cl(JU),cl(MH),cl(BotTable),cl(TemplateTable),cl(PresetHe
 for i,n in enumerate(['json','helper','bots','templates','presets'],1):a.arg(0).arg(i);setf(a,fields[n])
 ret(a,'mainctor')
 md('load','OnLoadAsync',cl(Task),vt(Cancel),flags=0x1e6,names=['cancellationToken'])
-md('score','ScoreBuild',D,gen(SList,cl(Item)),flags=0x81,names=['items'])
-md('addweapon','AddWeapon',V,STR,STR,STR,flags=0x81,names=['role','template','label'])
+md('score','ScoreBuild',D,gen(SList,cl(Item)),STR,STR,flags=0x81,names=['items','role','kind'])
+md('addweapon','AddWeapon',V,STR,STR,STR,I,I,flags=0x81,names=['role','template','label','slot','weight'])
 md('barrett','DiscoverBarrett',V,STR,flags=0x81,names=['role'])
 md('upgradeammo','PremiumNativeAmmo',gdict(vt(Mongo),D),gdict(vt(Mongo),D),flags=0x81,names=['nativePool'])
-md('safeadd','SafeAddWeapon',V,STR,STR,STR,flags=0x81,names=['role','template','label'])
+md('safeadd','SafeAddWeapon',V,STR,STR,STR,I,I,flags=0x81,names=['role','template','label','slot','weight'])
 md('safebarrett','SafeDiscoverBarrett',V,STR,flags=0x81,names=['role'])
 getasm=mem(Asm,'GetExecutingAssembly',cl(Asm),instance=False);wait=mem(Task,'Wait',V);completed=mem(Task,'get_CompletedTask',cl(Task),instance=False)
 getbase=mem(Location,'get_Base',cl(LB));bsp=gen(SList,cl(Boss));getsp=mem(LB,'get_BossLocationSpawn',bsp);addsp=mem(ts(bsp),'Add',V,VAR);bctor=mem(Boss,'.ctor',V)
@@ -278,11 +278,31 @@ a.arg(0);getf(a,fields['templates']);a.cv(getprices).branch(0x39,'stats')
 a.arg(0);getf(a,fields['templates']);a.cv(getprices).arg(1).ld(0).cv(listitem(itemls)).cv(gettpl).b(0x12,2).cv(tryget(prdict)).branch(0x39,'stats')
 a.ld(1).ld(2).b(0x58).store(1)
 a.lab('stats').arg(0);getf(a,fields['templates']);a.cv(gettemplates).arg(1).ld(0).cv(listitem(itemls)).cv(gettpl).b(0x12,3).cv(tryget(tdict)).branch(0x39,'next')
+
+# Rank only existing SPT builds. Give each accessory category at most one bonus.
+kind=mem(Properties,'get_WeapClass',STR)
+parent=mem(Template,'get_Parent',M)
+classes=tr(core,'SPTarkov.Server.Core.Models.Enums.BaseClasses')
+sameClass=mem(Mongo,'op_Equality',B,M,M,instance=False)
+equals=mem(tr(rt,'System.String'),'op_Equality',B,STR,STR,instance=False)
+a.ld(0).branch(0x39,'mods')
+for flag,terms,types,bonus in [
+ (6,['SILENCER'],None,650000),
+ (7,['ASSAULT_SCOPE','OPTIC_SCOPE'],['sniperRifle','marksmanRifle','sniper','dmr'],520000),
+ (8,['COLLIMATOR','COMPACT_COLLIMATOR'],['pistol','smg','assaultRifle','assaultCarbine','submachineGun'],310000)]:
+ tag='bonus'+str(flag)
+ a.ld(flag).branch(0x3a,tag+'end')
+ for term in terms:a.ld(3).cv(parent).op(0x7e,mr(classes,term,b'\x06'+M)).call(sameClass).branch(0x3a,tag+'found')
+ a.branch(0x38,tag+'end').lab(tag+'found')
+ for val in types or ['bossumastaygold','followerumacafe','followerumarice','followerumarudolf']:
+  a.arg(3 if types else 2).s(val).call(equals).branch(0x3a,tag+'yes')
+ a.branch(0x38,tag+'end').lab(tag+'yes').i(1).store(flag).ld(1);db(a,bonus).b(0x58).store(1).lab(tag+'end')
+a.lab('mods')
 a.ld(3).cv(getprop).store(4).ld(4).branch(0x39,'next')
 # In-game component stat modifiers, on top of price and completeness.
 a.ld(4).cv(getergo).store(5).ld(1).b(0x12,5).call(getstat);db(a,1100).b(0x5a,0x58).store(1)
 a.ld(4).cv(getrecoil).store(5).ld(1).b(0x12,5).call(getstat);db(a,1600).b(0x5a,0x59).store(1)
-a.lab('next').ld(0).i(1).b(0x58).store(0).lab('test').ld(0).arg(1).cv(listcount(itemls)).branch(0x3f,'loop').ld(1).ret().lab('none');db(a,-1);ret(a,'score',[I,D,D,cl(Template),cl(Properties),nd])
+a.lab('next').ld(0).i(1).b(0x58).store(0).lab('test').ld(0).arg(1).cv(listcount(itemls)).branch(0x3f,'loop').ld(1).ret().lab('none');db(a,-1);ret(a,'score',[I,D,D,cl(Template),cl(Properties),nd,I,I,I])
 # AddWeapon(role,tpl,label)
 # Locals: 0 MongoId; 1 Template; 2 target; 3 inventory; 4 caliber;
 # 5 ammo pool; 6 best item list; 7 best score; 8 source bot; 9 source inventory;
@@ -311,7 +331,7 @@ for role in ['pmcusec','pmcbear','pmcbot','exusec','bossknight','followerbigpipe
  a.ld(10).ld(0).b(0x12,11).cv(tryget(bdict)).branch(0x39,p+'end').ld(11).branch(0x39,p+'end')
  a.i(0).store(12).branch(0x38,p+'test').lab(p+'loop')
  a.ld(11).ld(12).cv(listitem(buildls)).cv(getitems).store(13)
- a.arg(0).ld(13).call(methods['score']).store(14).ld(14).ld(7).branch(0x3e,p+'next')
+ a.arg(0).ld(13).arg(1).ld(1).cv(getprop).cv(kind).call(methods['score']).store(14).ld(14).ld(7).branch(0x3e,p+'next')
  a.ld(13).store(6).ld(14).store(7)
  a.lab(p+'next').ld(12).i(1).b(0x58).store(12).lab(p+'test').ld(12).ld(11).cv(listcount(buildls)).branch(0x3f,p+'loop').lab(p+'end')
 # A weapon is eligible only when its ammo is available through the installed data.
@@ -320,19 +340,24 @@ a.ld(5).branch(0x39,'skip').ld(5).cv(refdict(prdict,'get_Count',I)).branch(0x39,
 a.ld(6).branch(0x3a,'choose')
 a.arg(0);getf(a,fields['presets']);a.ld(0).cv(getpresets).store(15).ld(15).branch(0x39,'choose')
 a.i(0).store(12).branch(0x38,'ptest').lab('ploop')
-a.ld(15).ld(12).cv(listitem(presetls)).cv(presetitems).store(13).arg(0).ld(13).call(methods['score']).store(14).ld(14).ld(7).branch(0x3e,'pnext')
+a.ld(15).ld(12).cv(listitem(presetls)).cv(presetitems).store(13).arg(0).ld(13).arg(1).ld(1).cv(getprop).cv(kind).call(methods['score']).store(14).ld(14).ld(7).branch(0x3e,'pnext')
 a.ld(13).store(6).ld(14).store(7)
 a.lab('pnext').ld(12).i(1).b(0x58).store(12).lab('ptest').ld(12).ld(15).cv(listcount(presetls)).branch(0x3f,'ploop')
 a.lab('choose').ld(6).branch(0x39,'skip')
 # Build dictionary and target weapon list must exist; add only to our custom inventory.
-a.ld(3).cv(getequipment).i(10).b(0x12,17).cv(tryget(eqdict)).branch(0x39,'skip').ld(17).branch(0x39,'skip')
+a.ld(3).cv(getequipment).arg(4).b(0x12,17).cv(tryget(eqdict)).branch(0x39,'skip').ld(17).branch(0x39,'skip')
 a.ld(3).cv(getbuilds).store(16).ld(16).branch(0x3a,'havebuilds')
 a.new(refdict(bdict,'.ctor',V)).store(16).ld(3).ld(16).cv(setbuilds)
 a.lab('havebuilds')
 a.ld(16).ld(0).new(newlist(buildls)).b(0x25).new(mem(ItemBuild,'.ctor',V)).b(0x25);db(a,1).cv(mem(ItemBuild,'set_Weight',V,D)).b(0x25).ld(6).cv(mem(ItemBuild,'set_Items',V,itemls)).cv(listadd(buildls)).cv(setitem(bdict))
 # Keep a premium ammo pool available for chosen caliber; reference only, no mutation.
 a.ld(20).ld(4).arg(0).ld(5).call(methods['upgradeammo']).cv(setitem(amdict))
-a.ld(17).ld(0);db(a,100).cv(setitem(prdict))
+a.ld(17).ld(0).arg(5).b(0x6c).cv(setitem(prdict))
+# Enable holsters only after registration of a real build and ammunition.
+chanceType=tr(core,'SPTarkov.Server.Core.Models.Eft.Common.Tables.Chances')
+a.arg(4).i(12).branch(0x40,'registered')
+a.ld(2).cv(mem(BotType,'get_BotChances',cl(chanceType))).cv(mem(chanceType,'get_EquipmentChances',gdict(STR,D))).s('Holster')
+db(a,100).cv(setitem(gdict(STR,D))).lab('registered')
 a.s('[UmaBotAPI] loadout added: ').arg(3).call(mem(tr(rt,'System.String'),'Concat',STR,STR,STR,instance=False)).call(log).ret()
 a.lab('skip').s('[UmaBotAPI] absent or no compatible native build/ammo: ').arg(3).call(mem(tr(rt,'System.String'),'Concat',STR,STR,STR,instance=False)).call(log)
 ret(a,'addweapon',[M,cl(Template),cl(BotType),cl(Inventory),STR,prdict,itemls,D,cl(BotType),cl(Inventory),bdict,buildls,I,itemls,D,presetls,bdict,prdict,amdict,tdict,amdict])
@@ -358,14 +383,14 @@ a.ld(0).cv(current).store(1).b(0x12,1).call(getvalue).store(2)
 a.ld(2).cv(templname).store(3).ld(3).call(emptystr).branch(0x3a,'test')
 a.ld(3).s('barrett').i(5).cv(idxof).i(0).branch(0x3f,'test') # OrdinalIgnoreCase
 a.ld(2).cv(getprop).branch(0x39,'test').ld(2).cv(getprop).cv(mem(Properties,'get_WeapClass',STR)).call(emptystr).branch(0x3a,'test')
-a.arg(0).arg(1).ld(2).cv(templid).call(tostring).ld(3).call(methods['addweapon'])
+a.arg(0).arg(1).ld(2).cv(templid).call(tostring).ld(3).i(10).i(120).call(methods['addweapon'])
 a.lab('test').ld(0).cv(move).branch(0x3a,'loop').ld(0).cv(dispose)
 ret(a,'barrett',[enumerator,kvp,cl(Template),STR])
 # Optional equipment failures must not abort registration or spawn setup.
 Exception=tr(rt,'System.Exception')
 exmessage=mem(Exception,'get_Message',STR)
 concat3=mem(tr(rt,'System.String'),'Concat',STR,STR,STR,STR,instance=False)
-for key,method,args,labelarg in [('safeadd','addweapon',3,3),('safebarrett','barrett',1,1)]:
+for key,method,args,labelarg in [('safeadd','addweapon',5,3),('safebarrett','barrett',1,1)]:
  a=IL().lab('try').arg(0)
  for idx in range(1,args+1):a.arg(idx)
  a.call(methods[method]).branch(0xdd,'done').lab('tryend').lab('catch').store(0)
@@ -409,6 +434,11 @@ staticfield('native',typdict)
 staticfield('leader',cl(BotType));staticfield('escort',cl(BotType))
 for slot in ['chosen','one','two','three']:staticfield(slot,cl(BotType))
 staticfield('nextGuard',I)
+staticfield('festival',B)
+extraSlots=['racer'+str(i) for i in range(4,16)]
+for slot in extraSlots:staticfield(slot,cl(BotType))
+staticfield('escortSlot',I)
+ca(fields['escortSlot'],1,mem(tr(rt,'System.ThreadStaticAttribute'),'.ctor',V),bytes([1,0,0,0]))
 Point=tr(core,'SPTarkov.Server.Core.Models.Eft.Common.SpawnPointParam')
 rnd=tr(rt,'System.Random')
 md('squad','MakeSquad',cl(Boss),STR,STR,STR,B,flags=0x86,names=['leader','zone','primary','forceSpawn'])
@@ -506,6 +536,14 @@ a.eh.append(('try','catch','missing','other',tr(rt,'System.IO.FileNotFoundExcept
 a.eh.append(('try','catch','other','done',Exception))
 a.call(methods['reload'])
 ret(a,'initcfg',[cl(Settings)])
+# Independent percentage conditional on the usual UMA spawn roll. Missing file = classic.
+md('grandChance','GrandPrixChance',I,flags=0x96,instance=False)
+a=IL().i(0).store(0).lab('try').lf('settingsPath').call(mem(path,'GetDirectoryName',STR,STR,instance=False)).s('GrandPrix.txt').call(combine).store(1)
+a.ld(1).call(mem(fileType,'Exists',B,STR,instance=False)).branch(0x39,'none')
+a.ld(1).call(mem(fileType,'ReadAllText',STR,STR,instance=False)).call(mem(tr(rt,'System.Int32'),'Parse',I,STR,instance=False)).i(0).i(100).call(clamp).store(0)
+a.lab('none').branch(0xdd,'done').lab('catch').b(0x26).s('[UmaBotAPI] Invalid GrandPrix.txt, classic raid').call(log).branch(0xdd,'done').lab('done').ld(0)
+a.eh.append(('try','catch','catch','done',Exception))
+ret(a,'grandChance',[I,STR])
 md('passes','PassesSpawnRoll',B,I,flags=0x96,instance=False,names=['roll'])
 ret(IL().arg(0).lf('settings').cv(methods['getChance']).b(0xfe,0x04),'passes')
 percentToString=mem(tr(rt,'System.Convert'),'ToString',STR,I,instance=False)
@@ -516,7 +554,7 @@ a.s('[UmaBotAPI] local handoff failed: ').ld(0).cv(exmessage).call(cat).call(log
 a.eh.append(('try','catch','catch','done',Exception))
 ret(a,'ticket',[cl(Exception)])
 md('install','Install',V,flags=0x81)
-a=IL().s('[UmaBotAPI] Uma Elite Bosses 1.4.0 startup').call(log).lab('try').arg(0).call(methods['install']).branch(0xdd,'done').lab('tryend').lab('catch').store(0)
+a=IL().s('[UmaBotAPI] Uma Elite Bosses 1.6.3 startup').call(log).lab('try').arg(0).call(methods['install']).branch(0xdd,'done').lab('tryend').lab('catch').store(0)
 a.s('[UmaBotAPI] Installation failed: ').ld(0).cv(exmessage).call(cat).call(log).branch(0xdd,'done').lab('catchend').lab('done')
 a.eh.append(('try','tryend','catch','catchend',Exception))
 a.call(completed);ret(a,'load',[cl(Exception)])
@@ -528,13 +566,13 @@ for _,name,*_ in roles:
  a.ld(1).branch(0x39,'missing').ld(1).cv(getinventory).branch(0x39,'missing')
  a.lf('profiles').s(name).ld(1).cv(setitem(typdict))
 for _,name,*_ in roles:
- for label,tpl in weapons[name]:a.arg(0).s(name).s(tpl).s(label).call(methods['safeadd'])
+ for label,tpl,slot,weight in weapons[name]:a.arg(0).s(name).s(tpl).s(name+' '+label).i(slot).i(weight).call(methods['safeadd'])
  if name=='bossumarudolf':a.arg(0).s(name).call(methods['safebarrett'])
  for template in ('5b44cd8b86f774503d30cba2','5ca20ee186f774799474abc2' if name.startswith('boss') else '5aa7e276e5b5b000171d0647'):
   a.arg(0).s(name).s(template).call(methods['safegear'])
 a.s('[UmaBotAPI] Profiles loaded; installing server hooks').call(log)
 a.s('rivalia.umabotapi').new(mem(Harmony,'.ctor',V,STR)).call(getasm).cv(mem(Harmony,'PatchAll',V,cl(Asm)))
-a.s('[UmaBotAPI] Uma Elite Bosses 1.4.0 ready: 13 private profiles / native AI').call(log).branch(0x38,'done')
+a.s('[UmaBotAPI] Uma Elite Bosses 1.6.3 ready: 17 private profiles / native AI').call(log).branch(0x38,'done')
 a.lab('missing').s('[UmaBotAPI] Incomplete profile - disabled').call(log)
 a.lab('done');ret(a,'install',[STR,cl(BotType)])
 # Is a native boss role already referenced on this map?
@@ -556,7 +594,7 @@ patchclass('RaidPatch','SPTarkov.Server.Core.Services.InRaid.LocationLifecycleSe
 md('raid','Postfix',V,STR,cl(LB),flags=0x96,instance=False,names=['__1','__result'])
 ca(methods['raid'],0,mem(tr(HLib,'HarmonyLib.HarmonyPostfix'),'.ctor',V),bytes([1,0,0,0]))
 md('place','PlaceSquad',V,STR,cl(LB),flags=0x96,instance=False,names=['map','location'])
-a=IL().i(0).sf('selected').b(0x14).sf('wave').s('').call(methods['ticket'])
+a=IL().i(0).sf('festival').i(0).sf('selected').b(0x14).sf('wave').s('').call(methods['ticket'])
 a.arg(0).call(emptystr).branch(0x3a,'exit').arg(1).branch(0x39,'exit').arg(0).cv(lower).store(0)
 for key in ['hideout','privatearea','develop']:a.ld(0).s(key).call(equals).branch(0x3a,'exit')
 a.ld(0).sf('mapKey')
@@ -590,6 +628,21 @@ a.ld(5).cv(listcount(ls)).branch(0x39,'default').s(',').ld(5).cv(mem(lsT,'ToArra
 a.lab('default').arg(1).cv(mem(LB,'get_OpenZones',STR)).store(4).ld(4).call(emptystr).branch(0x3a,'skip')
 a.lab('choose').new(mem(rnd,'.ctor',V)).store(7)
 nextnum=mem(rnd,'Next',I,I)
+# Grand Prix: shuffle all sixteen identities once. Gold Ship has two roles.
+a.ld(7).i(100).cv(nextnum).call(methods['grandChance']).b(0xfe,0x04).sf('festival')
+a.lf('festival').branch(0x39,'classic')
+unique=[r for r in roles if r[1]!='followerumagoldship']
+assert len(unique)==len(set(r[2] for r in unique))==16
+liststr(a,[r[1] for r in unique]);a.store(5)
+for slot in ['chosen','one','two','three']+extraSlots:
+ a.ld(7).ld(5).cv(listcount(ls)).cv(nextnum).store(8)
+ a.ld(5).ld(8).cv(listitem(ls)).store(9)
+ if slot!='chosen':
+  a.ld(9).s('bossumagoldship').call(equals).branch(0x39,slot+'ready').s('followerumagoldship').store(9).lab(slot+'ready')
+ a.lf('profiles').ld(9).cv(getitem(typdict)).sf(slot)
+ a.ld(5).ld(8).cv(mem(lsT,'RemoveAt',V,I))
+ a.s('[UmaBotAPI] Grand Prix '+slot+' = ').ld(9).call(cat).call(log)
+a.branch(0x38,'picked').lab('classic')
 # Independent draws without replacement among guards.
 for pool,slots in [(bosses,['chosen']),(guards,['one','two','three'])]:
  liststr(a,[x[1] for x in pool]);a.store(5)
@@ -601,12 +654,15 @@ for pool,slots in [(bosses,['chosen']),(guards,['one','two','three'])]:
   a.ld(5).ld(8).cv(listitem(ls)).store(9).lf('profiles').ld(9).cv(getitem(typdict)).sf(slot)
   a.ld(5).ld(8).cv(mem(lsT,'RemoveAt',V,I))
   a.s('[UmaBotAPI] '+slot+' = ').ld(9).call(cat).call(log)
-a.i(0).sf('nextGuard')
+a.lab('picked').i(0).sf('nextGuard')
 a.lf('native').ld(2).cv(lower).cv(getitem(typdict)).sf('leader')
 a.lf('native').ld(3).cv(lower).cv(getitem(typdict)).sf('escort')
 a.ld(1).lf('self').ld(2).ld(4).ld(3).i(1).cv(methods['squad']).b(0x25).sf('wave').cv(addsp)
-a.ld(0).s('|').call(cat).ld(2).call(cat).s('|').call(cat).ld(3).call(cat).s('|').call(cat).ld(4).call(cat).call(methods['ticket'])
-a.s('[UmaBotAPI] 1+3 on ').ld(0).call(cat).s(' as ').call(cat).ld(2).call(cat).s(' zone=').call(cat).ld(4).call(cat).call(log).ret()
+a.lf('festival').branch(0x39,'publish').lf('wave').s('15').cv(mem(Boss,'set_BossEscortAmount',V,STR))
+a.lab('publish').ld(0).s('|').call(cat).ld(2).call(cat).s('|').call(cat).ld(3).call(cat).s('|').call(cat).ld(4).call(cat)
+a.lf('festival').branch(0x39,'basic').s('|15').call(cat).call(methods['ticket']).s('[UmaBotAPI] Grand Prix 1+15 on ').branch(0x38,'maplog')
+a.lab('basic').call(methods['ticket'])
+a.s('[UmaBotAPI] 1+3 on ').lab('maplog').ld(0).call(cat).s(' as ').call(cat).ld(2).call(cat).s(' zone=').call(cat).ld(4).call(cat).call(log).ret()
 a.lab('skip').s('[UmaBotAPI] Skipped: missing zones or native pair unavailable on ').ld(0).call(cat).call(log)
 ret(a.lab('exit'),'place',[STR,bsp,STR,STR,STR,ls,gen(IE,cl(Point)),cl(rnd),I,STR])
 # Return the selected profile by role name, before the generator makes its private copy.
@@ -627,10 +683,41 @@ a.arg(1).b(0x50).cv(look).branch(0x39,'readyLeader')
 a.arg(1).b(0x50).cv(look).cv(voice).branch(0x39,'readyLeader')
 a.lf('chosen').cv(look).arg(1).b(0x50).cv(look).cv(voice).cv(mem(appearance,'set_Voice',V,prdict))
 a.lab('readyLeader').arg(1).lf('chosen').b(0x51).s('[UmaBotAPI] leader template applied').call(log).ret()
-a.lab('guard').op(0x7f,fields['nextGuard']).call(inc).i(3).b(0x5e).store(0)
+a.lab('guard').lf('escortSlot').branch(0x39,'fallbackIndex')
+a.lf('escortSlot').branch(0x38,'slotIndex')
+a.lab('fallbackIndex').op(0x7f,fields['nextGuard']).call(inc)
+a.lab('slotIndex').lf('festival').branch(0x39,'classicGuard').i(1).b(0x59).i(15).b(0x5e).store(0)
+for num,slot in enumerate(['one','two','three']+extraSlots):
+ a.ld(0).i(num).branch(0x40,'gp'+slot).arg(1).lf(slot).b(0x51).ret().lab('gp'+slot)
+a.ret().lab('classicGuard').i(3).b(0x5e).store(0)
 for num,slot in [(1,'one'),(2,'two'),(0,'three')]:
  a.ld(0).i(num).branch(0x40,slot).arg(1).lf(slot).b(0x51).s('[UmaBotAPI] guard '+slot+' template applied').call(log).ret().lab(slot)
 ret(a.lab('exit'),'swap',[I,STR])
+# Keep the reserved escort pool at three and select by the parallel worker's
+# assigned index. GetBotTemplate can be called several times per profile.
+details=tr(core,'SPTarkov.Server.Core.Models.Spt.Bots.BotGenerationDetails')
+ctrl='SPTarkov.Server.Core.Controllers.BotController'
+def prefix(key,name,*types):
+ md(key,'Prefix',V,*types,flags=0x96,instance=False,names=name)
+ ca(methods[key],0,mem(tr(HLib,'HarmonyLib.HarmonyPrefix'),'.ctor',V),bytes([1,0,0,0]))
+def escortOnly(a):
+ getRole=mem(details,'get_Role',STR)
+ a.lf('wave').branch(0x39,'end').arg(0).branch(0x39,'end')
+ a.arg(0).cv(getRole).call(emptystr).branch(0x3a,'end')
+ a.arg(0).cv(getRole).cv(lower).lf('wave').cv(mem(Boss,'get_BossEscortType',STR)).cv(lower).call(equals).branch(0x39,'end')
+patchclass('EscortBatchPatch',ctrl,'GenerateBotWave')
+prefix('batch',['__2'],cl(details))
+a=IL();escortOnly(a)
+a.arg(0).lf('festival').branch(0x39,'small').i(15).branch(0x38,'count').lab('small').i(3).lab('count').cv(mem(details,'set_BotCountToGenerate',V,I))
+ret(a.lab('end'),'batch')
+patchclass('EscortIndexPatch',ctrl,'TryGenerateSingleBot')
+prefix('indexed',['__1','__2','__state'],cl(details),I,b'\x10'+I)
+a=IL().arg(2).lf('escortSlot').b(0x54).i(0).sf('escortSlot');escortOnly(a)
+a.arg(1).i(1).b(0x58).sf('escortSlot')
+ret(a.lab('end'),'indexed')
+md('clearSlot','Finalizer',V,I,flags=0x96,instance=False,names=['__state'])
+ca(methods['clearSlot'],0,mem(tr(HLib,'HarmonyLib.HarmonyFinalizer'),'.ctor',V),bytes([1,0,0,0]))
+ret(IL().arg(0).sf('escortSlot'),'clearSlot')
 # Recheck the completed controller response without blocking the server thread.
 patchclass('FinalWavePatch','SPTarkov.Server.Core.Controllers.MatchController','StartLocalRaidAsync')
 Response=tr(core,'SPTarkov.Server.Core.Models.Eft.Match.StartLocalRaidResponseData')
